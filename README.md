@@ -26,7 +26,8 @@ look like a collapse to zero.
 
 - `log.jsonl`: one JSON object per day, oldest first.
 - `scripts/log.mjs`: builds the daily line, and fills any day a missed run left out.
-- `scripts/check-log.mjs`: fails if a date appears twice, and runs in the
+- `scripts/check-log.mjs`: fails on a duplicate date, a missing day, a malformed
+  line, or a total that falls without an entry in its allowlist, and runs in the
   workflow before the commit.
 - `.github/workflows/daily.yml`: the schedule.
 
