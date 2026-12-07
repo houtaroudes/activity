@@ -3,16 +3,19 @@
 A small, boring record: one line per day describing my contribution activity.
 
 `log.jsonl` gains a line each day from a scheduled GitHub Actions workflow. Every
-line records the date, the running yearly total, how many days had activity, and
-the current streak, as reported by the public GitHub contributions API.
+line records the date, that day's own contribution count, the running yearly
+total, how many days had activity, and the current streak, as reported by the
+public GitHub contributions API. The count is what had arrived when the line was
+written, so a settled line can be short of the day's final number, and it is
+never above it.
 
 A scheduled run is not guaranteed to happen, or to happen on time: no run was
 created for 2026-12-01, and runs that do arrive land hours late. So a run writes
 today and also fills every date between the newest line and today that has none,
 from the per-day counts the API reports for the last year. A filled line is
-tagged `backfilled`: its streak comes from those counts, and its totals advance
-from the line before it by that day's count, because the API does not offer a
-past day's running total. Running the script again leaves every earlier line as
+tagged `backfilled`: its count and streak come from those counts, and its totals
+advance from the line before it by that day's count, because the API does not
+offer a past day's running total. Running the script again leaves every earlier line as
 it is and rewrites today's line, because today is still collecting
 contributions.
 
@@ -28,8 +31,9 @@ look like a collapse to zero.
 - `log.jsonl`: one JSON object per day, oldest first.
 - `scripts/log.mjs`: builds the daily line, and fills any day a missed run left out.
 - `scripts/check-log.mjs`: fails on a duplicate date, a missing day, a malformed
-  line, or a newest total the API series contradicts, and runs in the workflow
-  before the commit. A total that falls is printed as a note instead, because the
+  line, a count above what the API reports for that day, a filled line whose
+  numbers do not follow from the line before it, or a newest total the API series
+  contradicts, and runs in the workflow before the commit. A total that falls is printed as a note instead, because the
   yearly window can drop more than it takes; if the API cannot be reached, that
   one check is skipped with a note. A newest line carried forward from an outage
   is skipped the same way, because it repeats an earlier reading rather than

@@ -10,6 +10,10 @@
 // Re-running is safe. A date already on file is kept as it is, today is replaced
 // rather than appended, and a filled date is on file for the next run, so a
 // second run in the same day adds nothing.
+//
+// Each line also records that day's own count, taken from the same per-day
+// series. It is the one fact the API reports about a single day, so it is what
+// scripts/check-log.mjs can revisit on every line rather than only the newest.
 
 import { readFile, writeFile } from "node:fs/promises";
 
@@ -79,7 +83,8 @@ function entriesByDate(lines) {
 /**
  * What to record when the API could not answer: the last totals it did give,
  * tagged with the date they came from. Writing zeros instead would draw a
- * collapse in the graph that never happened.
+ * collapse in the graph that never happened. There is no count either, since
+ * nothing was read that day.
  */
 function carriedForward(entries) {
   for (let i = entries.length - 1; i >= 0; i -= 1) {
@@ -110,6 +115,7 @@ function backfilledEntry(date, previous, counts) {
     total: (typeof previous?.total === "number" ? previous.total : 0) + count,
     activeDays: (typeof previous?.activeDays === "number" ? previous.activeDays : 0) + (count > 0 ? 1 : 0),
     streak: streakEndingAt(counts, date),
+    count,
     source: "api",
     backfilled: true,
   };
@@ -168,6 +174,7 @@ async function main() {
       total: data.total?.lastYear ?? 0,
       activeDays: [...counts.values()].filter((count) => count > 0).length,
       streak: currentStreak(counts),
+      count: counts.get(today) ?? 0,
       source: "api",
     };
   }
