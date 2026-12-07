@@ -6,6 +6,15 @@ A small, boring record: one line per day describing my contribution activity.
 line records the date, the running yearly total, how many days had activity, and
 the current streak, as reported by the public GitHub contributions API.
 
+A scheduled run is not guaranteed to happen, or to happen on time: no run was
+created for 2026-12-01, and runs that do arrive land hours late. So a run writes
+today and also fills every date between the newest line and today that has none,
+from the per-day counts the API reports for the last year. A filled line is
+tagged `backfilled`: its streak comes from those counts, and its totals advance
+from the line before it by that day's count, because the API does not offer a
+past day's running total. Running the script again changes nothing already on
+file.
+
 The job runs on GitHub's own runners, so the log keeps growing whether or not any
 of my machines are switched on. If the API cannot be reached that day, the line
 is still written with a `source` of `unavailable`, so the record never misses a
@@ -16,7 +25,7 @@ look like a collapse to zero.
 ## Files
 
 - `log.jsonl`: one JSON object per day, oldest first.
-- `scripts/log.mjs`: builds the daily line.
+- `scripts/log.mjs`: builds the daily line, and fills any day a missed run left out.
 - `scripts/check-log.mjs`: fails if a date appears twice, and runs in the
   workflow before the commit.
 - `.github/workflows/daily.yml`: the schedule.

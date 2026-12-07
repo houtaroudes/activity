@@ -57,6 +57,7 @@
 {"date":"2026-11-28","total":1065,"activeDays":90,"streak":57,"source":"api"}
 {"date":"2026-11-29","total":1068,"activeDays":91,"streak":58,"source":"api"}
 {"date":"2026-11-30","total":1071,"activeDays":92,"streak":59,"source":"api"}
+{"date":"2026-12-01","total":1076,"activeDays":93,"streak":60,"source":"api","backfilled":true}
 {"date":"2026-12-02","total":1077,"activeDays":93,"streak":60,"source":"api"}
 {"date":"2026-12-03","total":1080,"activeDays":95,"streak":62,"source":"api"}
 {"date":"2026-12-04","total":1087,"activeDays":96,"streak":63,"source":"api"}
