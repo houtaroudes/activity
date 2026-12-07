@@ -31,7 +31,9 @@ look like a collapse to zero.
   line, or a newest total the API series contradicts, and runs in the workflow
   before the commit. A total that falls is printed as a note instead, because the
   yearly window can drop more than it takes; if the API cannot be reached, that
-  one check is skipped with a note.
+  one check is skipped with a note. A newest line carried forward from an outage
+  is skipped the same way, because it repeats an earlier reading rather than
+  making a new one.
 - `.github/workflows/daily.yml`: the schedule.
 
 <!-- 2026-10-28: Worked on Trey KICKs payment-proof upload and staff review queue. -->

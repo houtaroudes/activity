@@ -12,6 +12,8 @@
 // The newest line is the one the API can confirm, because the endpoint reports
 // the window that ends today. A line written earlier the same day can be short by
 // the contributions that arrived since, so today's own count is the allowance.
+// A carried-forward line for an outage is skipped instead: it repeats the last
+// reading rather than claiming a fresh one, so there is nothing to compare.
 //
 // Run it by hand with `node scripts/check-log.mjs`, or name another file:
 // `node scripts/check-log.mjs path/to/log.jsonl`.
@@ -134,28 +136,35 @@ for (let i = 1; i < entries.length; i += 1) {
 let checked = false;
 if (problems.length === 0 && entries.length > 0) {
   const newest = entries.at(-1);
-  let series = null;
-  try {
-    const response = await fetch(ENDPOINT);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    series = await response.json();
-  } catch (error) {
-    console.log(`note: the newest total was not checked against the API (${error.message})`);
-  }
 
-  const lastDay = series?.contributions?.at(-1)?.date;
-  const expected = series?.total?.lastYear;
+  if (newest.entry.source === "unavailable") {
+    console.log(
+      `note: ${newest.entry.date} is a carried-forward line for an outage, not a reading, so its total was not checked against the API`,
+    );
+  } else {
+    let series = null;
+    try {
+      const response = await fetch(ENDPOINT);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      series = await response.json();
+    } catch (error) {
+      console.log(`note: the newest total was not checked against the API (${error.message})`);
+    }
 
-  if (series && newest.entry.date !== lastDay) {
-    console.log(`note: ${newest.entry.date} is not the newest day the API reports (${lastDay}), so its total was not checked`);
-  } else if (series && typeof expected === "number") {
-    const arrived = series.contributions.find((day) => day.date === newest.entry.date)?.count ?? 0;
-    if (newest.entry.total > expected || newest.entry.total < expected - arrived) {
-      problems.push(
-        `${newest.where} ${newest.entry.date}: total is ${newest.entry.total}, but the API reports ${expected} for the same window, and at most ${arrived} of that can have arrived since the line was written`,
-      );
-    } else {
-      checked = true;
+    const lastDay = series?.contributions?.at(-1)?.date;
+    const expected = series?.total?.lastYear;
+
+    if (series && newest.entry.date !== lastDay) {
+      console.log(`note: ${newest.entry.date} is not the newest day the API reports (${lastDay}), so its total was not checked`);
+    } else if (series && typeof expected === "number") {
+      const arrived = series.contributions.find((day) => day.date === newest.entry.date)?.count ?? 0;
+      if (newest.entry.total > expected || newest.entry.total < expected - arrived) {
+        problems.push(
+          `${newest.where} ${newest.entry.date}: total is ${newest.entry.total}, but the API reports ${expected} for the same window, and at most ${arrived} of that can have arrived since the line was written`,
+        );
+      } else {
+        checked = true;
+      }
     }
   }
 }
