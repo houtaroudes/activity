@@ -68,7 +68,7 @@ text.split("\n").forEach((raw, index) => {
     return;
   }
 
-  seen.set(entry.date, where);
+  seen.set(entry.date, index + 1);
   entries.push({ where, entry });
 
   const wrong = [];
