@@ -1,20 +1,26 @@
 // Checks log.jsonl before the workflow commits it: one line per date, no day
-// missing from the run of dates, every field a line promises, and a total that
-// only moves forward. The workflow runs it between writing and committing, so a
-// bad line never reaches the branch the graph reads from.
+// missing from the run of dates, every field a line promises, and a newest total
+// that the API series agrees with. The workflow runs it between writing and
+// committing, so a bad line never reaches the branch the graph reads from.
+//
+// A total that falls is not a fault on its own: the yearly total is a rolling
+// window, so it drops when the days leaving the window carry more than the days
+// entering it. Those are printed as notes. A line is only refused when the API
+// says its total should be different, which is bad data rather than a quirk of
+// the window.
+//
+// The newest line is the one the API can confirm, because the endpoint reports
+// the window that ends today. A line written earlier the same day can be short by
+// the contributions that arrived since, so today's own count is the allowance.
 //
 // Run it by hand with `node scripts/check-log.mjs`, or name another file:
 // `node scripts/check-log.mjs path/to/log.jsonl`.
 
 import { readFile } from "node:fs/promises";
 
+const USER = "houtaroudes";
 const FILE = process.argv[2] ?? "log.jsonl";
-
-// The yearly total is a rolling window, so it can fall when the days leaving the
-// window carry more than the days entering it. One recorded day did that. It is
-// named here with both numbers, rather than a fall being accepted for any line,
-// so a new fall still stops the run.
-const acceptedFalls = new Map([["2026-10-12", { from: 600, to: 570 }]]);
+const ENDPOINT = `https://github-contributions-api.jogruber.de/v4/${USER}?y=last`;
 
 const DAY = 86400000;
 const isDay = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -40,7 +46,7 @@ const seen = new Map();
 const entries = [];
 const problems = [];
 const duplicates = [];
-const accepted = [];
+const falls = [];
 
 text.split("\n").forEach((raw, index) => {
   const line = raw.trim();
@@ -116,19 +122,42 @@ for (let i = 1; i < entries.length; i += 1) {
   }
 
   if (typeof before.entry.total !== "number" || typeof after.entry.total !== "number") continue;
-  if (after.entry.total >= before.entry.total) continue;
-
-  const allowed = acceptedFalls.get(after.entry.date);
-  if (allowed && allowed.from === before.entry.total && allowed.to === after.entry.total) {
-    accepted.push(
-      `${after.entry.date}: total fell from ${before.entry.total} to ${after.entry.total} as a yearly window drop, allowed by this check`,
+  if (after.entry.total < before.entry.total) {
+    falls.push(
+      `${after.entry.date}: total fell from ${before.entry.total} to ${after.entry.total}, which the yearly window can do when the days leaving it carry more than the days entering it`,
     );
-    continue;
+  }
+}
+
+// Attribution runs only when the file itself is sound, because a broken line
+// cannot be compared with the series in any useful way.
+let checked = false;
+if (problems.length === 0 && entries.length > 0) {
+  const newest = entries.at(-1).entry;
+  let series = null;
+  try {
+    const response = await fetch(ENDPOINT);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    series = await response.json();
+  } catch (error) {
+    console.log(`note: the newest total was not checked against the API (${error.message})`);
   }
 
-  problems.push(
-    `${after.where} ${after.entry.date}: total fell from ${before.entry.total} to ${after.entry.total}, and no recorded drop explains it`,
-  );
+  const lastDay = series?.contributions?.at(-1)?.date;
+  const expected = series?.total?.lastYear;
+
+  if (series && newest.date !== lastDay) {
+    console.log(`note: ${newest.date} is not the newest day the API reports (${lastDay}), so its total was not checked`);
+  } else if (series && typeof expected === "number") {
+    const arrived = series.contributions.find((day) => day.date === newest.date)?.count ?? 0;
+    if (newest.total > expected || newest.total < expected - arrived) {
+      problems.push(
+        `${newest.where} ${newest.date}: total is ${newest.total}, but the API reports ${expected} for the same window, and at most ${arrived} of that can have arrived since the line was written`,
+      );
+    } else {
+      checked = true;
+    }
+  }
 }
 
 if (problems.length > 0) {
@@ -143,5 +172,7 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-for (const note of accepted) console.log(`allowed: ${note}`);
-console.log(`${FILE}: ${seen.size} dates, one line each, no missing day, no unexplained fall.`);
+for (const note of falls) console.log(`note: ${note}`);
+console.log(
+  `${FILE}: ${seen.size} dates, one line each, no missing day${checked ? ", newest total matches the API" : ""}.`,
+);

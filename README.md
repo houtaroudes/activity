@@ -12,8 +12,9 @@ today and also fills every date between the newest line and today that has none,
 from the per-day counts the API reports for the last year. A filled line is
 tagged `backfilled`: its streak comes from those counts, and its totals advance
 from the line before it by that day's count, because the API does not offer a
-past day's running total. Running the script again changes nothing already on
-file.
+past day's running total. Running the script again leaves every earlier line as
+it is and rewrites today's line, because today is still collecting
+contributions.
 
 The job runs on GitHub's own runners, so the log keeps growing whether or not any
 of my machines are switched on. If the API cannot be reached that day, the line
@@ -27,8 +28,10 @@ look like a collapse to zero.
 - `log.jsonl`: one JSON object per day, oldest first.
 - `scripts/log.mjs`: builds the daily line, and fills any day a missed run left out.
 - `scripts/check-log.mjs`: fails on a duplicate date, a missing day, a malformed
-  line, or a total that falls without an entry in its allowlist, and runs in the
-  workflow before the commit.
+  line, or a newest total the API series contradicts, and runs in the workflow
+  before the commit. A total that falls is printed as a note instead, because the
+  yearly window can drop more than it takes; if the API cannot be reached, that
+  one check is skipped with a note.
 - `.github/workflows/daily.yml`: the schedule.
 
 <!-- 2026-10-28: Worked on Trey KICKs payment-proof upload and staff review queue. -->
