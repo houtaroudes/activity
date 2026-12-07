@@ -133,7 +133,7 @@ for (let i = 1; i < entries.length; i += 1) {
 // cannot be compared with the series in any useful way.
 let checked = false;
 if (problems.length === 0 && entries.length > 0) {
-  const newest = entries.at(-1).entry;
+  const newest = entries.at(-1);
   let series = null;
   try {
     const response = await fetch(ENDPOINT);
@@ -146,13 +146,13 @@ if (problems.length === 0 && entries.length > 0) {
   const lastDay = series?.contributions?.at(-1)?.date;
   const expected = series?.total?.lastYear;
 
-  if (series && newest.date !== lastDay) {
-    console.log(`note: ${newest.date} is not the newest day the API reports (${lastDay}), so its total was not checked`);
+  if (series && newest.entry.date !== lastDay) {
+    console.log(`note: ${newest.entry.date} is not the newest day the API reports (${lastDay}), so its total was not checked`);
   } else if (series && typeof expected === "number") {
-    const arrived = series.contributions.find((day) => day.date === newest.date)?.count ?? 0;
-    if (newest.total > expected || newest.total < expected - arrived) {
+    const arrived = series.contributions.find((day) => day.date === newest.entry.date)?.count ?? 0;
+    if (newest.entry.total > expected || newest.entry.total < expected - arrived) {
       problems.push(
-        `${newest.where} ${newest.date}: total is ${newest.total}, but the API reports ${expected} for the same window, and at most ${arrived} of that can have arrived since the line was written`,
+        `${newest.where} ${newest.entry.date}: total is ${newest.entry.total}, but the API reports ${expected} for the same window, and at most ${arrived} of that can have arrived since the line was written`,
       );
     } else {
       checked = true;
