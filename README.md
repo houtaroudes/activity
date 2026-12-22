@@ -41,3 +41,4 @@ look like a collapse to zero.
 - `.github/workflows/daily.yml`: the schedule.
 
 <!-- 2026-10-28: Worked on Trey KICKs payment-proof upload and staff review queue. -->
+<!-- 2026-12-23: Updated vite to 8.4.5 in houtaroudes-portfolio, cleared the critical audit warning, and closed Dependabot PR 8. -->
