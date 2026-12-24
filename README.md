@@ -44,3 +44,4 @@ look like a collapse to zero.
 <!-- 2026-12-23: Updated vite to 8.4.5 in houtaroudes-portfolio, cleared the critical audit warning, and closed Dependabot PR 8. -->
 <!-- 2026-12-23: Updated vite to 8.4.5 in st-joseph-village, PixelPodWeb and voltcart, closed the stale vite PR in PixelPodWeb, and cleared all 33 alerts in modern-fil-homes. -->
 <!-- 2026-12-23: Updated react-router-dom to 7.18.8 in voltcart and cleared the two high router alerts. -->
+<!-- 2026-12-24: Closed the stale vitest PR 2 on modern-fil-homes and checked the Dependabot PRs on voltcart. PRs 5, 6 and 7 on modern-fil-homes and PR 3 on voltcart still need a rebase. -->
