@@ -46,3 +46,4 @@ look like a collapse to zero.
 <!-- 2026-12-23: Updated react-router-dom to 7.18.8 in voltcart and cleared the two high router alerts. -->
 <!-- 2026-12-24: Closed the stale vitest PR 2 on modern-fil-homes and checked the Dependabot PRs on voltcart. PRs 5, 6 and 7 on modern-fil-homes and PR 3 on voltcart still need a rebase. -->
 <!-- 2026-12-24: Rebased, checked and merged Dependabot PRs 5, 6 and 7 on modern-fil-homes and PR 3 on voltcart. -->
+<!-- 2026-12-26: Rebased the four conflicting Dependabot PRs on houtaroudes-portfolio-v1 and houtaroudes-portfolio-v1-archive onto main. Each one still failed npm ci, so the vite 8 and plugin-react 6 bumps were combined on branch deps/vite-8-plugin-react-6. The combined build, audit and tests pass, and CI is green. Opened PR 7 on the v1 repo and PR 6 on the archive repo, and closed Dependabot PRs 4 and 5 on the v1 repo and 1 and 5 on the archive repo. -->
